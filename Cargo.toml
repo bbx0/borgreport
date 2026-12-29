@@ -78,7 +78,6 @@ assets = [
   { source = "assets/systemd/borgreport.timer", dest = "usr/lib/systemd/user/", mode = "644" },
   { source = "assets/man/borgreport.1", dest = "usr/share/man/man1/", mode = "644" },
   { source = "assets/shell_completions/borgreport.bash", dest = "usr/share/bash-completion/completions/", mode = "644" },
-  { source = "assets/shell_completions/borgreport.elv", dest = "usr/share/elvish/lib/", mode = "644" },
   { source = "assets/shell_completions/borgreport.fish", dest = "usr/share/fish/vendor_completions.d/", mode = "644" },
   { source = "assets/shell_completions/_borgreport", dest = "usr/share/zsh/site-functions/", mode = "644" },
 ]
@@ -100,7 +99,6 @@ assets = [
   { source = "assets/systemd/borgreport.timer", dest = "/usr/lib/systemd/user/", mode = "644" },
   { source = "assets/man/borgreport.1", dest = "/usr/share/man/man1/", mode = "644", doc = true },
   { source = "assets/shell_completions/borgreport.bash", dest = "/usr/share/bash-completion/completions/", mode = "644" },
-  { source = "assets/shell_completions/borgreport.elv", dest = "/usr/share/elvish/lib/", mode = "644" },
   { source = "assets/shell_completions/borgreport.fish", dest = "/usr/share/fish/vendor_completions.d/", mode = "644" },
   { source = "assets/shell_completions/_borgreport", dest = "/usr/share/zsh/site-functions/", mode = "644" },
 ]

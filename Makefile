@@ -75,7 +75,6 @@ man1dir		:= $(mandir)/man1
 
 # Shell completion directories
 bash_comp_dir	:= $(datadir)/bash-completion/completions
-elv_comp_dir	:= $(datadir)/elvish/lib
 fish_comp_dir	:= $(datadir)/fish/vendor_completions.d
 zsh_comp_dir	:= $(datadir)/zsh/site-functions
 
@@ -84,7 +83,7 @@ sd_system_service_dir	:= $(prefix)/lib/systemd/system
 sd_user_service_dir		:= $(prefix)/lib/systemd/user
 
 # Generated and static assets
-shell_completions := _borgreport borgreport.bash borgreport.elv borgreport.fish
+shell_completions := _borgreport borgreport.bash borgreport.fish
 generated_assets := assets/man/borgreport.1 $(addprefix assets/shell_completions/,$(shell_completions))
 static_assets := assets/Makefile assets/man/borgreport.1.adoc $(addprefix assets/systemd/,borgreport.service borgreport.timer) LICENSE LICENSE-THIRD-PARTY.md README.md CHANGELOG.md
 
@@ -119,7 +118,6 @@ install:
 	@$(INSTALL_PROGRAM) --verbose -D -t $(DESTDIR)$(bindir) target/release/borgreport
 	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(man1dir) assets/man/borgreport.1
 	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(bash_comp_dir) assets/shell_completions/borgreport.bash
-	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(elv_comp_dir) assets/shell_completions/borgreport.elv
 	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(fish_comp_dir) assets/shell_completions/borgreport.fish
 	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(zsh_comp_dir) assets/shell_completions/_borgreport
 	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(sd_system_service_dir) assets/systemd/borgreport.service
@@ -132,7 +130,6 @@ uninstall:
 	@rm --verbose --force $(DESTDIR)$(bindir)/borgreport
 	@rm --verbose --force $(DESTDIR)$(man1dir)/borgreport.1
 	@rm --verbose --force $(DESTDIR)$(bash_comp_dir)/borgreport.bash
-	@rm --verbose --force $(DESTDIR)$(elv_comp_dir)/borgreport.elv
 	@rm --verbose --force $(DESTDIR)$(fish_comp_dir)/borgreport.fish
 	@rm --verbose --force $(DESTDIR)$(zsh_comp_dir)/_borgreport
 	@rm --verbose --force $(DESTDIR)$(sd_system_service_dir)/borgreport.service
