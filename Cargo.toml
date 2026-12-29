@@ -67,6 +67,8 @@ it per mail and export OpenMetrics (Prometheus Metrics) for the last archives.""
 depends = "borgbackup"
 section = "utils"
 preserve-symlinks = true
+# Required to generate the systemd maintainer scripts, even without custom scripts (same directory as unit-scripts)
+maintainer-scripts = "assets/systemd"
 systemd-units = { enable = false, start = false, restart-after-upgrade = false, stop-on-upgrade = false, unit-scripts = "assets/systemd" }
 assets = [
   { source = "target/release/borgreport", dest = "usr/bin/", mode = "755" },
