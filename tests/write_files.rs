@@ -1,22 +1,18 @@
 // SPDX-FileCopyrightText: 2024 Philipp Micheel <bbx0+borgreport@bitdevs.de>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Produce report files in folder target/tests.
+//! Produce report files in folder target/tmp/tests.
 
 mod common;
 use common::*;
 use std::sync::OnceLock;
 
-/// Find the `target/tests/` folder.
+/// Find the `target/tmp/tests/` folder.
 /// On first use the folder is (re-)created to provide an empty directory.
 fn target_dir() -> &'static std::path::Path {
     static TARGET_DIR: OnceLock<std::path::PathBuf> = OnceLock::new();
     TARGET_DIR.get_or_init(|| {
-        let target_dir = std::path::Path::new(std::env::var_os("OUT_DIR").unwrap().as_os_str())
-            .ancestors()
-            .nth(4)
-            .unwrap()
-            .join("tests");
+        let target_dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("tests");
         let _ = std::fs::remove_dir_all(&target_dir);
         std::fs::create_dir_all(&target_dir).unwrap();
         target_dir

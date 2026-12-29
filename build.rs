@@ -29,8 +29,9 @@ fn main() -> Result<()> {
     let mut asset_dir =
         std::path::PathBuf::from(std::env::var_os("OUT_DIR").context("OUT_DIR not defined!")?)
             .ancestors()
-            .nth(3)
-            .context("Cannot navigate 3 level up in given OUT_DIR!")?
+            .find(|path| path.file_name().is_some_and(|name| name == "build"))
+            .and_then(Path::parent)
+            .context("Cannot find the `build` folder in given OUT_DIR!")?
             .to_path_buf();
     asset_dir.push("assets");
     std::fs::create_dir_all(&asset_dir)?;
