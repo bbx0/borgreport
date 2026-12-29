@@ -14,7 +14,7 @@ use crate::{
 pub const BORG_TZ: &str = "UTC";
 
 /// Required Borg env vars (cannot be overridden by a repository)
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "openbsd"))]
 const BORG_REQUIRED_ENV: [(&str, &str); 2] = [("LC_ALL", "C.UTF-8"), ("TZ", BORG_TZ)];
 #[cfg(target_os = "macos")]
 const BORG_REQUIRED_ENV: [(&str, &str); 4] = [
