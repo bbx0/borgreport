@@ -60,13 +60,23 @@ impl<'a, T, F> FormatAdapter<'a, T, F> {
         }
     }
 
+    /// Write the formatted data to `stdout`. Returns an error where `print!` would panic.
+    fn write_stdout(&self) -> std::io::Result<()>
+    where
+        F: Formatter<T>,
+    {
+        let mut stdout = std::io::BufWriter::new(std::io::stdout().lock());
+        self.write(&mut stdout)?;
+        stdout.flush()
+    }
+
     /// Write the formatted data into a file. A `-` as path will redirect to `stdout`.
     pub fn write_file(&self, path: &std::path::PathBuf) -> std::io::Result<()>
     where
         F: Formatter<T>,
     {
         if path.to_string_lossy().eq("-") {
-            print!("{self}");
+            self.write_stdout()?;
         } else {
             let mut file = std::io::BufWriter::new(std::fs::File::create(path)?);
             self.write(&mut file)?;
