@@ -106,10 +106,14 @@ assets = [
 ]
 pre_install_script = """
 # SUSE only
-if command -v zypper && [ -x /usr/lib/systemd/systemd-update-helper ]; then
-    /usr/lib/systemd/systemd-update-helper mark-install-system-units borgreport.service borgreport.timer || :
-    /usr/lib/systemd/systemd-update-helper mark-install-user-units borgreport.service borgreport.timer || :
-fi
+case "$(. /etc/os-release 2>/dev/null && echo "$ID_LIKE")" in
+*suse*)
+    if [ -x /usr/lib/systemd/systemd-update-helper ]; then
+        /usr/lib/systemd/systemd-update-helper mark-install-system-units borgreport.service borgreport.timer || :
+        /usr/lib/systemd/systemd-update-helper mark-install-user-units borgreport.service borgreport.timer || :
+    fi
+    ;;
+esac
 """
 post_install_script = """
 if [ $1 -eq 1 ] && [ -x /usr/lib/systemd/systemd-update-helper ]; then
