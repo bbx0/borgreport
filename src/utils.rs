@@ -111,8 +111,13 @@ Content-Transfer-Encoding: quoted-printable{CR}
     };
 
     // Prefer sendmail's own error; a write error (e.g. broken pipe) on success means truncation
-    if !child.wait()?.success() {
-        bail!(std::io::read_to_string(stderr_rx)?);
+    let status = child.wait()?;
+    if !status.success() {
+        let output = std::io::read_to_string(stderr_rx)?;
+        if output.trim().is_empty() {
+            bail!("`{SENDMAIL}` failed ({status})");
+        }
+        bail!(output);
     }
     written.with_context(|| format!("Failed to pipe the message to `{SENDMAIL}`"))?;
 
