@@ -148,6 +148,13 @@ BORGREPORT_BORG_BINARY <FILE>::
 BORGREPORT_MAX_AGE_HOURS <HOURS>::
 	Threshold to warn, when the last backup is older than <HOURS>. (Default: 24)
 
+== Exit status
+0::
+	The report was created and delivered, even if it contains errors or warnings.
+
+Non-zero::
+	Invalid options or configuration, or an output failed.
+
 == Examples
 
 === Use a directory with *.env files to describe repositories

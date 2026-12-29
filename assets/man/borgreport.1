@@ -4,12 +4,12 @@
 .\"     Title: borgreport
 .\"    Author: [see the "AUTHOR(S)" section]
 .\" Generator: Asciidoctor 2.0.26
-.\"      Date: 2026-12-29
+.\"      Date: 2026-12-30
 .\"    Manual: borgreport User Manual
 .\"    Source: borgreport 0.3.0
 .\"  Language: English
 .\"
-.TH "BORGREPORT" "1" "2026-12-29" "borgreport 0.3.0" "borgreport User Manual"
+.TH "BORGREPORT" "1" "2026-12-30" "borgreport 0.3.0" "borgreport User Manual"
 .ie \n(.g .ds Aq \(aq
 .el       .ds Aq '
 .ss \n[.ss] 0
@@ -228,6 +228,17 @@ Path to a local \f(CRborg\fP binary. (Default: borg)
 BORGREPORT_MAX_AGE_HOURS <HOURS>
 .RS 4
 Threshold to warn, when the last backup is older than <HOURS>. (Default: 24)
+.RE
+.SH "EXIT STATUS"
+.sp
+0
+.RS 4
+The report was created and delivered, even if it contains errors or warnings.
+.RE
+.sp
+Non\-zero
+.RS 4
+Invalid options or configuration, or an output failed.
 .RE
 .SH "EXAMPLES"
 .SS "Use a directory with *.env files to describe repositories"
