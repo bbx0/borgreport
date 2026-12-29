@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Option `--compact` to perform `borg compact` on a repository.
+- Option `--compact` to perform `borg compact` on a repository. Repositories with errors or warnings are skipped.
 - Metrics `borgreport_last_report_errors` and `borgreport_last_report_warnings` with the number of errors and warnings in the report.
 
 ### Changed
@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated to rust edition 2024
 - MSRV raised to 1.96
 - Updated dependencies (chore)
+
+### Fixed
+
+- Report an error when `borg check` fails silently (e.g. when killed).
+- Report the exit status instead of an empty error when `borg info` fails silently.
+- Report messages from a successful `borg info` as a warning. They were previously ignored.
 
 ## [0.3.0](https://github.com/bbx0/borgreport/compare/v0.2.0...v0.3.0) - 2024-11-12
 

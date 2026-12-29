@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use anyhow::{Context, Result, bail};
-use std::{ffi::OsStr, ops::Deref, path::PathBuf};
+use std::{ffi::OsStr, path::PathBuf};
 
-pub use crate::borg_json::*;
-use crate::{Repository, utils};
+use crate::{
+    Repository,
+    borg_json::{self, Archive, Cache},
+    utils,
+};
 
 /// All borg timestamps are UTC
 pub const BORG_TZ: &str = "UTC";
@@ -28,30 +31,46 @@ const BORG_COMMON_ARGS: [&str; 0] = [];
 /// Wrapper to hold BORG_* env vars as key=value pairs
 pub type Env = std::collections::BTreeMap<String, String>;
 
-/// Represent the process output in unicode
+/// A finished borg call: like `std::process::Output`, but in unicode and with arguments and duration
 pub struct Output {
+    /// Arguments borg was called with
+    args: String,
     pub status: std::process::ExitStatus,
     pub stdout: String,
     pub stderr: String,
     /// command execution time
     pub duration: jiff::SignedDuration,
 }
+impl Output {
+    /// Returns stderr or, if borg failed silently (e.g. was killed), a message with the exit status
+    pub fn error_message(&self) -> Option<String> {
+        if !self.stderr.is_empty() {
+            Some(self.stderr.clone())
+        } else if !self.status.success() {
+            Some(format!("borg {} failed ({})", self.args, self.status))
+        } else {
+            None
+        }
+    }
+}
 
-/// Response from of `borg check` command
-pub type Check = Output;
+/// Response of the `borg info` command
+pub struct Info {
+    pub output: Output,
+    pub archives: Vec<Archive>,
+    pub cache: Cache,
+}
 
-/// Response from of `borg compact` command
+/// Response of the `borg check` command
+pub struct Check {
+    pub output: Output,
+}
+
+/// Response of the `borg compact` command
 pub struct Compact {
     pub output: Output,
     /// Freed bytes after compacting the repository. Borg returns human-friendly numbers (e.g. kB). The value is not precise.
     pub freed_bytes: Option<u64>,
-}
-impl Deref for Compact {
-    type Target = Output;
-
-    fn deref(&self) -> &Self::Target {
-        &self.output
-    }
 }
 
 /// Wrapper to call the borg binary on OS level
@@ -101,8 +120,11 @@ impl Borg<'_> {
         let duration = jiff::SignedDuration::try_from(start.elapsed())
             .context("Failed to convert the borg execution time")?;
 
+        let args: Vec<_> = command.get_args().map(OsStr::to_string_lossy).collect();
+
         // Convert output to unicode
         Ok(Output {
+            args: args.join(" "),
             status: output.status,
             stderr: String::from_utf8(output.stderr)
                 .context("Failed to convert borg stderr into an UTF-8 String!")?,
@@ -123,9 +145,13 @@ impl Borg<'_> {
         let output = self.exec(args)?;
 
         if output.status.success() {
-            let info = serde_json::from_str(&output.stdout)
+            let borg_json::Info { archives, cache } = serde_json::from_str(&output.stdout)
                 .context("Failed to parse JSON response of `borg info` command in serde!")?;
-            Ok(info)
+            Ok(Info {
+                output,
+                archives,
+                cache,
+            })
         } else if output.stderr.contains("is not JSON serializable") {
             // Known borg 1.1.x bug, see issue #1
             bail!(
@@ -133,7 +159,7 @@ impl Borg<'_> {
                 output.stderr.trim_end()
             );
         } else {
-            bail!(output.stderr);
+            bail!(output.error_message().unwrap_or_default());
         }
     }
 
@@ -148,7 +174,9 @@ impl Borg<'_> {
         let repository_or_archive = format!("::{}", archive_name.unwrap_or_default());
         args.push(repository_or_archive.as_str());
 
-        self.exec(args)
+        let output = self.exec(args)?;
+
+        Ok(Check { output })
     }
 
     /// Compact a repository to free space
@@ -177,13 +205,27 @@ impl Borg<'_> {
         }
 
         Ok(Compact {
-            output: Output {
-                status: output.status,
-                stdout: output.stdout,
-                stderr,
-                duration: output.duration,
-            },
+            output: Output { stderr, ..output },
             freed_bytes,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn silent_failure_has_an_error_message() {
+        // `false` fails without any output
+        let borg = Borg {
+            bin: &"false".into(),
+            env: &Env::new(),
+        };
+        let check = borg.check::<&str>(None, &[]).ok();
+        assert_eq!(
+            check.and_then(|c| c.output.error_message()).as_deref(),
+            Some("borg check :: failed (exit status: 1)")
+        );
     }
 }

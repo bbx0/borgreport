@@ -155,6 +155,24 @@ fn relocated() {
         .stdout(predicate::str::contains("- |").count(14));
 }
 
+/// An approved relocation raises a warning instead of an error and must skip compact
+#[sealed_test]
+fn relocated_approved() {
+    init::relocated(REPO);
+    cargo_bin(REPO)
+        .env("BORG_RELOCATED_REPO_ACCESS_IS_OK", "yes")
+        .env("BORGREPORT_COMPACT", "true")
+        .assert()
+        .stdout(predicate::str::contains("Errors").count(0))
+        .stdout(predicate::str::contains("Warnings"))
+        .stdout(predicate::str::contains(format!("{REPO} was previously located")).count(1))
+        .stdout(
+            predicate::str::contains("Repositories with errors or warnings are not compacted.")
+                .count(1),
+        )
+        .stdout(predicate::str::contains("- |").count(2));
+}
+
 /// A repository with an empty backup archive shall raise a warning.
 #[sealed_test]
 fn empty_archive() {

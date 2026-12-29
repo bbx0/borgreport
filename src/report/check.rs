@@ -21,21 +21,21 @@ where
 {
     let mut report = Report::new();
     match check_result.into() {
-        Some(Ok(check)) => {
+        Some(Ok(borg::Check { output })) => {
             report.checks.push(Record::new(
                 repo_name,
                 archive_glob,
                 Check {
                     archive_name: archive_name.map(ToString::to_string),
-                    duration: check.duration,
-                    status: check.status,
+                    duration: output.duration,
+                    status: output.status,
                 },
             ));
-            if !check.stdout.is_empty() {
-                report.add_warning(repo_name, archive_glob, &check.stdout);
+            if !output.stdout.is_empty() {
+                report.add_warning(repo_name, archive_glob, &output.stdout);
             }
-            if !check.stderr.is_empty() {
-                report.add_error(repo_name, archive_glob, &check.stderr);
+            if let Some(msg) = output.error_message() {
+                report.add_error(repo_name, archive_glob, msg);
             }
         }
         Some(Err(e)) => {

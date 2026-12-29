@@ -3,7 +3,7 @@
 
 use serde::Deserialize;
 
-/// Response from of `borg info` command
+/// Response of the `borg info` command
 #[derive(Deserialize, Clone, Debug)]
 pub struct Info {
     pub archives: Vec<Archive>,
@@ -71,7 +71,7 @@ mod borg_datetime_in_tz {
 mod tests {
     #[test]
     fn deserialize() {
-        use crate::borg;
+        use super::Info;
         use std::assert_matches;
         let j = {
             r#"
@@ -132,6 +132,6 @@ mod tests {
         }
         "#
         };
-        assert_matches!(serde_json::from_str::<borg::Info>(j), Ok(_));
+        assert_matches!(serde_json::from_str::<Info>(j), Ok(_));
     }
 }

@@ -53,9 +53,9 @@ pub fn old_archive(repo: &str, name: &str) {
     borg_create(repo, name, File::A, ["--timestamp", "1970-01-02T00:00:00"]);
 }
 
-/// A relocated repository
+/// A relocated repository with one backup archive
 pub fn relocated(repo: &str) {
     let old_location = format!("{repo}-old-location");
-    borg_init(&old_location);
+    one_archive(&old_location, "{utcnow}Z");
     std::fs::rename(old_location, repo).unwrap();
 }

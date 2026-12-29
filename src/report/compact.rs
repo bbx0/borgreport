@@ -16,21 +16,24 @@ where
 {
     let mut report = Report::new();
     match compact_result.into() {
-        Some(Ok(compact)) => {
+        Some(Ok(borg::Compact {
+            output,
+            freed_bytes,
+        })) => {
             report.compacts.push(Record::new(
                 repo_name,
                 None,
                 Compact {
-                    duration: compact.duration,
-                    status: compact.status,
-                    freed_bytes: compact.freed_bytes,
+                    duration: output.duration,
+                    status: output.status,
+                    freed_bytes,
                 },
             ));
-            if !compact.stdout.is_empty() {
-                report.add_warning(repo_name, None, &compact.stdout);
+            if !output.stdout.is_empty() {
+                report.add_warning(repo_name, None, &output.stdout);
             }
-            if !compact.stderr.is_empty() {
-                report.add_error(repo_name, None, &compact.stderr);
+            if let Some(msg) = output.error_message() {
+                report.add_error(repo_name, None, msg);
             }
         }
         Some(Err(e)) => {

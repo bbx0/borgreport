@@ -18,29 +18,32 @@ pub fn borg_info(
 ) -> Report {
     let mut report = Report::new();
     match info_result {
-        Ok(info) if info.archives.is_empty() => {
-            report.summary.push(Record::new(
-                repo_name,
-                archive_glob,
-                Info {
-                    archive: None,
-                    repository: RepositoryInfo {
-                        unique_csize: info.cache.stats.unique_csize,
-                    },
-                },
-            ));
-            // Add a warning in case the repository has no archives
-            report.add_warning(
-                repo_name,
-                archive_glob,
-                archive_glob.map_or_else(
-                    || "Repository is empty".to_string(),
-                    |glob| format!("The glob '{glob}' yields no result!"),
-                ),
-            );
-        }
-        // Add a line for each archive in the repository
         Ok(info) => {
+            if let Some(msg) = info.output.error_message() {
+                report.add_warning(repo_name, archive_glob, msg);
+            }
+            if info.archives.is_empty() {
+                report.summary.push(Record::new(
+                    repo_name,
+                    archive_glob,
+                    Info {
+                        archive: None,
+                        repository: RepositoryInfo {
+                            unique_csize: info.cache.stats.unique_csize,
+                        },
+                    },
+                ));
+                // Add a warning in case the repository has no archives
+                report.add_warning(
+                    repo_name,
+                    archive_glob,
+                    archive_glob.map_or_else(
+                        || "Repository is empty".to_string(),
+                        |glob| format!("The glob '{glob}' yields no result!"),
+                    ),
+                );
+            }
+            // Add a line for each archive in the repository
             for a in &info.archives {
                 report.summary.push(Record::new(
                     repo_name,
