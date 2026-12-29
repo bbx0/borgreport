@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Option `--compact` to perform `borg compact` on a repository.
+- Metrics `borgreport_last_report_errors` and `borgreport_last_report_warnings` with the number of errors and warnings in the report.
 
 ### Changed
 

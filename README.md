@@ -271,6 +271,12 @@ borgreport_info{name="borgreport",version="0.3.0"} 1
 # TYPE borgreport_last_report_timestamp_seconds gauge
 # UNIT borgreport_last_report_timestamp_seconds seconds
 borgreport_last_report_timestamp_seconds 1798565444
+# HELP borgreport_last_report_errors Number of errors in the report.
+# TYPE borgreport_last_report_errors gauge
+borgreport_last_report_errors 1
+# HELP borgreport_last_report_warnings Number of warnings in the report.
+# TYPE borgreport_last_report_warnings gauge
+borgreport_last_report_warnings 1
 # HELP borg_deduplicated_compressed_size_bytes Size of the backup repository in bytes (compressed and deduplicated)
 # TYPE borg_deduplicated_compressed_size_bytes gauge
 # UNIT borg_deduplicated_compressed_size_bytes bytes

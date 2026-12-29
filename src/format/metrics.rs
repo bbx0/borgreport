@@ -331,6 +331,16 @@ impl Formatter<Report> for Metrics {
             Unit::Seconds,
             ConstGauge::new(jiff::Timestamp::now().as_second()),
         );
+        registry.register(
+            concat!(env!("CARGO_PKG_NAME"), "_last_report_errors"),
+            "Number of errors in the report",
+            ConstGauge::new(i64::try_from(report.count_errors()).unwrap_or(i64::MAX)),
+        );
+        registry.register(
+            concat!(env!("CARGO_PKG_NAME"), "_last_report_warnings"),
+            "Number of warnings in the report",
+            ConstGauge::new(i64::try_from(report.count_warnings()).unwrap_or(i64::MAX)),
+        );
 
         // Collect metrics from the `Report`
         let borg_registry = registry.sub_registry_with_prefix("borg");
