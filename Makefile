@@ -181,13 +181,12 @@ assets: target/release/borgreport $(generated_assets) $(static_assets);
 # Generate static binaries
 # - Use LLVM LLD as the linker for better cross-plattform support
 # - Enable LLD's Identical Code Folding for (slightly) smaller binaries
-# - Remove local build paths from the binaries
+# - Remove local build paths from the binaries (trim-paths requires cargo >= 1.101)
 # - MacOS requires to set SDKROOT in env or to have `xcrun` in PATH
 .PHONY: static
 target/%/static/borgreport:			static_build_args  = --config 'target.$*.linker = "$(LLD)"'
 target/%/static/borgreport:			static_build_args += --config 'target.$*.rustflags = ["-C", "link-arg=--icf=all"]'
-target/%/static/borgreport:			static_build_args += --config 'target.$*.rustflags = ["--remap-path-prefix", "$(HOME)=/build"]'
-target/%/static/borgreport:			static_build_args += --config 'target.$*.rustflags = ["--remap-path-prefix", "$(CURDIR)=/build"]'
+target/%/static/borgreport:			static_build_args += --config 'profile.static.trim-paths = "object"'
 target/%-musl/static/borgreport:	static_build_args += --config 'target.$*.rustflags = ["-C", "target-feature=+crt-static"]'
 target/%-musl/static/borgreport:	static_build_args += --config 'target.$*.rustflags = ["-C", "link-self-contained=yes"]'
 target/%-darwin/static/borgreport:	static_build_args += --config 'env.MACOSX_DEPLOYMENT_TARGET = "11.0"'
@@ -228,7 +227,7 @@ rpm: target/x86_64-unknown-linux-musl/generate-rpm/borgreport-$(version)-1.x86_6
 # Generate a source tarball
 .PHONY: crate
 target/package/borgreport-$(version).crate: FORCE $(generated_assets) $(static_assets)
-	$(CARGO) package --no-verify $(if $(ALLOW_DIRTY),--allow-dirty)
+	$(CARGO) package --locked --no-verify $(if $(ALLOW_DIRTY),--allow-dirty)
 crate: target/package/borgreport-$(version).crate;
 
 # Generate binary tarballs for static binaries
