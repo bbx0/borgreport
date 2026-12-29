@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed dependencies which require `CC` to make cross-compiling easier
 - Adopted changes from REUSE specification 3.3
 - Updated to rust edition 2024
-- MSRV raised to 1.88
+- MSRV raised to 1.96
 - Updated dependencies (chore)
 
 ## [0.3.0](https://github.com/bbx0/borgreport/compare/v0.2.0...v0.3.0) - 2024-11-12
