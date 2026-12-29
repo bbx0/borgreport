@@ -72,7 +72,7 @@ pub fn borg_info(
                 .summary
                 .push(Record::new(repo_name, archive_glob, None));
             // Add all borg log messages to the error section
-            report.add_error(repo_name, archive_glob, e.to_string());
+            report.add_error(repo_name, archive_glob, format!("{e:#}"));
         }
     }
     report

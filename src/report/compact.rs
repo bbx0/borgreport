@@ -38,7 +38,7 @@ where
         }
         Some(Err(e)) => {
             // Add all borg log messages to the error section
-            report.add_error(repo_name, None, e.to_string());
+            report.add_error(repo_name, None, format!("{e:#}"));
             report.compacts.push(Record::new(repo_name, None, None));
         }
         None => report.compacts.push(Record::new(repo_name, None, None)),

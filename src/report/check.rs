@@ -40,7 +40,7 @@ where
         }
         Some(Err(e)) => {
             // Add all borg log messages to the error section
-            report.add_error(repo_name, archive_glob, e.to_string());
+            report.add_error(repo_name, archive_glob, format!("{e:#}"));
             report
                 .checks
                 .push(Record::new(repo_name, archive_glob, None));
