@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report an error when `borg check` fails silently (e.g. when killed).
 - Report the exit status instead of an empty error when `borg info` fails silently.
 - Report messages from a successful `borg info` as a warning. They were previously ignored.
+- Report the exit status instead of an empty error when `sendmail` fails silently.
+- Include the cause when `borg` cannot be executed or its response cannot be parsed.
+- Show progress updates only if stderr is a terminal. Previously stdin was checked and progress could end up in a redirected stderr.
 
 ## [0.3.0](https://github.com/bbx0/borgreport/compare/v0.2.0...v0.3.0) - 2024-11-12
 
