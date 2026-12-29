@@ -71,10 +71,10 @@ impl Tabular for CompactSection {
             preface.push("Repositories with errors or warnings are not compacted.");
         }
 
-        if self
-            .iter()
-            .any(|r| r.value().is_some_and(|v| v.freed_bytes.is_none()))
-        {
+        if self.iter().any(|r| {
+            r.value()
+                .is_some_and(|v| v.status.success() && v.freed_bytes.is_none())
+        }) {
             preface.push(
                 "Some remote repositories cannot return the freed bytes. This happens when the SSH_ORIGINAL_COMMAND is not passed to borg serve."
             );
