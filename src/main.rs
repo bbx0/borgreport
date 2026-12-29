@@ -241,7 +241,7 @@ fn main() -> Result<()> {
             args.mail_from,
             &format!(
                 "Backup report ({}) {}",
-                jiff::Zoned::now().date(),
+                jiff::ZonedDateTime::now().date(),
                 suffix.join(" ")
             ),
             TextFmt::new(&report).to_string().as_str(),

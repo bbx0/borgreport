@@ -12,7 +12,7 @@ impl Formatter<Report> for Html {
     where
         W: std::fmt::Write,
     {
-        let now = jiff::Zoned::now();
+        let now = jiff::ZonedDateTime::now();
 
         let title = format!("Backup report ({})", now.date());
 

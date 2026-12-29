@@ -82,29 +82,18 @@ pub fn sanity_check(
     info: &borg::Info,
     max_age_hours: f64,
 ) -> Report {
+    const SECS_PER_HOUR: f64 = 3600.0;
+
+    let now = jiff::Timestamp::now();
     let mut report = Report::new();
     for a in &info.archives {
         // warn if the backup age is too old
-        if let Ok(span) = a
-            .start
-            .until(&jiff::Zoned::now())
-            .and_then(|span| span.total(jiff::Unit::Hour))
-        {
-            if span > max_age_hours {
-                report.add_warning(
-                    repo_name,
-                    archive_glob,
-                    format!("Last backup is older than {max_age_hours} hours"),
-                );
-            }
-        } else {
+        let age = now.duration_since(a.start.timestamp());
+        if age.as_secs_f64() / SECS_PER_HOUR > max_age_hours {
             report.add_warning(
                 repo_name,
                 archive_glob,
-                format!(
-                    "Failed to calculate backup age with start time '{}' for archive: {} ",
-                    a.start, a.name,
-                ),
+                format!("Last backup is older than {max_age_hours} hours"),
             );
         }
         // warn if backup Source is empty
@@ -131,7 +120,7 @@ pub struct ArchiveInfo {
     /// Duration the backup has taken
     pub duration: jiff::SignedDuration,
     /// Time when backup was started
-    pub start: jiff::Zoned,
+    pub start: jiff::ZonedDateTime,
     /// Total original archive size (size of backup source)
     pub original_size: i64,
     /// Total compressed archive size

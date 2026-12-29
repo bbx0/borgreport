@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Use `asciidoc` instead of `help2man` to create the manpage
 - Refactored integration tests from `tests.sh` into `cargo test`
-- Refactored for consistent use of `jiff::Zoned` and `jiff::SignedDuration`
+- Refactored for consistent use of `jiff::ZonedDateTime` and `jiff::SignedDuration`
 - Refactored to distinguish between requested but missing data (due to an error) and empty data (no data). Missing data is now shown as "-" in the report.
 - Removed dependencies which require `CC` to make cross-compiling easier
 - Adopted changes from REUSE specification 3.3

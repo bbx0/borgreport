@@ -10,12 +10,16 @@ use crate::{Repository, utils};
 /// All borg timestamps are UTC
 pub const BORG_TZ: &str = "UTC";
 
-/// Required default Borg env vars
+/// Required Borg env vars (cannot be overridden by a repository)
 #[cfg(target_os = "linux")]
-const BORG_DEFAULT_ENV: [(&str, &str); 2] = [("LC_ALL", "C.UTF-8"), ("TZ", BORG_TZ)];
+const BORG_REQUIRED_ENV: [(&str, &str); 2] = [("LC_ALL", "C.UTF-8"), ("TZ", BORG_TZ)];
 #[cfg(target_os = "macos")]
-const BORG_DEFAULT_ENV: [(&str, &str); 3] =
-    [("LANG", "C"), ("LC_CTYPE", "C.UTF-8"), ("TZ", BORG_TZ)];
+const BORG_REQUIRED_ENV: [(&str, &str); 4] = [
+    ("LC_ALL", ""), // empty counts as unset, else it overrides the others
+    ("LANG", "C"),
+    ("LC_CTYPE", "UTF-8"), // the usual name on macOS, see PEP 538
+    ("TZ", BORG_TZ),
+];
 
 /// Required default Borg common args
 const BORG_COMMON_ARGS: [&str; 0] = [];
@@ -82,11 +86,11 @@ impl Borg<'_> {
             .for_each(|k| {
                 command.env_remove(k);
             });
-        // Run the command and measure the duration
-        let now = jiff::Zoned::now();
+        // Run the command and measure the duration (monotonic clock)
+        let start = std::time::Instant::now();
         let output = command
-            .envs(BORG_DEFAULT_ENV)
             .envs(self.env)
+            .envs(BORG_REQUIRED_ENV)
             .args(BORG_COMMON_ARGS)
             .args(args)
             .output()
@@ -94,7 +98,8 @@ impl Borg<'_> {
                 "Failed to execute borg binary: `{}`",
                 self.bin.display()
             ))?;
-        let duration = jiff::Zoned::now().duration_since(&now);
+        let duration = jiff::SignedDuration::try_from(start.elapsed())
+            .context("Failed to convert the borg execution time")?;
 
         // Convert output to unicode
         Ok(Output {

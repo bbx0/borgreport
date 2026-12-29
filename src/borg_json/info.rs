@@ -17,7 +17,7 @@ pub struct Archive {
     #[serde(with = "borg_duration")]
     pub duration: jiff::SignedDuration,
     #[serde(with = "borg_datetime_in_tz")]
-    pub start: jiff::Zoned,
+    pub start: jiff::ZonedDateTime,
     pub stats: ArchiveStats,
 }
 
@@ -53,17 +53,17 @@ mod borg_duration {
     }
 }
 
-// borg timezone is defined by the clients TZ setting
+// borg timestamps are in `BORG_TZ` (UTC); the built-in UTC needs no system tzdata
 mod borg_datetime_in_tz {
     use serde::de::Error;
     use serde::{Deserialize, Deserializer};
 
-    pub fn deserialize<'de, D>(deserializer: D) -> Result<jiff::Zoned, D::Error>
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<jiff::ZonedDateTime, D::Error>
     where
         D: Deserializer<'de>,
     {
         jiff::civil::DateTime::deserialize(deserializer)?
-            .in_tz(crate::borg::BORG_TZ)
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
             .map_err(D::Error::custom)
     }
 }

@@ -12,7 +12,7 @@ impl Formatter<Report> for Text {
     where
         W: std::fmt::Write,
     {
-        let now = jiff::Zoned::now();
+        let now = jiff::ZonedDateTime::now();
 
         // Title
         writeln!(buf, "==== Backup report ({}) ====\n", now.date())?;

@@ -43,7 +43,9 @@ pub fn send_mail(
     }
 
     // Current timestamp in RFC 2822 format (constructed to not panic on error)
-    let now = jiff::fmt::rfc2822::to_string(&jiff::Zoned::try_from(std::time::SystemTime::now())?)?;
+    let now = jiff::fmt::rfc2822::to_string(&jiff::ZonedDateTime::try_from(
+        std::time::SystemTime::now(),
+    )?)?;
 
     // The message must contain a from address
     // Prepare a default {username}@{hostname} sender address with fallback to CARGO_PKG_NAME@localhost
