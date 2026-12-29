@@ -4,12 +4,12 @@
 .\"     Title: borgreport
 .\"    Author: [see the "AUTHOR(S)" section]
 .\" Generator: Asciidoctor 2.0.26
-.\"      Date: 2026-04-25
+.\"      Date: 2026-12-29
 .\"    Manual: borgreport User Manual
 .\"    Source: borgreport 0.3.0
 .\"  Language: English
 .\"
-.TH "BORGREPORT" "1" "2026-04-25" "borgreport 0.3.0" "borgreport User Manual"
+.TH "BORGREPORT" "1" "2026-12-29" "borgreport 0.3.0" "borgreport User Manual"
 .ie \n(.g .ds Aq \(aq
 .el       .ds Aq '
 .ss \n[.ss] 0
@@ -30,7 +30,7 @@
 .  LINKSTYLE blue R < >
 .\}
 .SH "NAME"
-borgreport \- Summarize the status of multiple BorgBackup repositories in one report and export metrics
+borgreport \- Monitor BorgBackup: health checks, mailed reports and metrics
 
 .SH "SYNOPSIS"
 .sp
@@ -48,13 +48,13 @@ borgreport \- Summarize the status of multiple BorgBackup repositories in one re
 [\-\-check\-options <OPTS>]
 [\-\-compact]
 [\-\-compact\-options <OPTS>]
-[\-\-borg\-binary]
-[\-\-max\-age\-hours]
+[\-\-borg\-binary <FILE>]
+[\-\-max\-age\-hours <HOURS>]
 [\-h|\-\-help]
 [\-V|\-\-version]
 .SH "DESCRIPTION"
 .sp
-A wrapper for BorgBackup to query the latest backup archives and perform health checks on repositories. It summarize the status of BorgBackup repositories with statistics, warnings and error messages. You can save the report as file or send it per mail and export OpenMetrics (Prometheus Metrics) for the last archives.
+A wrapper for BorgBackup to query the latest backup archives and perform health checks on repositories. It summarizes the status of BorgBackup repositories with statistics, warnings and error messages. You can save the report as file or send it per mail and export OpenMetrics (Prometheus Metrics) for the last archives.
 .sp
 borgreport takes a directory with *.env files as input. Each file must contain environment variables as understood by BorgBackup to access a repository. The filename will be shown as name of the repository in the report.
 .sp
@@ -63,7 +63,7 @@ borgreport can inherit BORG_* env vars for a single repository. This allows to r
 .sp
 \-\-env\-dir=<PATH>
 .RS 4
-Directory  to look for \fI*.env\fP files containing BORG_* environment variables for a repository. Each file name represents a repository name in the report.
+Directory to look for \fI*.env\fP files containing BORG_* environment variables for a repository. Each file name represents a repository name in the report.
 .RE
 .sp
 \-\-env\-inherit=<REPOSITORY>
@@ -73,7 +73,7 @@ Inherit BORG_* environment variables for a single repository. This allows to run
 .sp
 \-\-text\-to=<FILE>
 .RS 4
-Write the text report to <FILE> instead of stdout.
+Write the text report to <FILE>. A \f(CR\-\fP writes to stdout. By default the text report is printed to stdout only if no other output is selected.
 .RE
 .sp
 \-\-html\-to=<FILE>
@@ -131,7 +131,7 @@ A list of space separated raw borg options supplied to the \f(CRborg check\fP co
 .sp
 \-\-compact[=<true|false>]
 .RS 4
-Enables the execution of \f(CRborg compact\fP. (Default: false)
+Enables the execution of \f(CRborg compact\fP. Repositories with errors or warnings are skipped. (Default: false)
 .RE
 .sp
 \-\-compact\-options=<OPTS>
@@ -150,7 +150,7 @@ Threshold to warn, when the last backup is older than <HOURS>. (Default: 24)
 .RE
 .SH "ENVIRONMENT"
 .sp
-Environment variables are overwritten by the respective command line option.
+If a setting is given in several places, the later one wins: environment variable, repository \fI*.env\fP file (repository options only), command line option.
 .sp
 BORGREPORT_ENV_DIR <PATH>
 .RS 4
@@ -172,17 +172,17 @@ BORGREPORT_MAIL_FROM <ADDR>
 The mail sender <ADDR>. By default this is the \f(CRuser@host\fP.
 .RE
 .sp
-BORGREPORT_NO_PROGRESS <ADDR>
+BORGREPORT_NO_PROGRESS <true|false>
 .RS 4
 Suppress all status updates during processing. By default this is auto\-detected.
 .RE
 .sp
 BORGREPORT_TEXT_TO <FILE>
 .RS 4
-Write the text report to <FILE> instead of stdout.
+Write the text report to <FILE>. A \f(CR\-\fP writes to stdout. By default the text report is printed to stdout only if no other output is selected.
 .RE
 .sp
-BORGREPORT_HTML_TO <FORMAT>
+BORGREPORT_HTML_TO <FILE>
 .RS 4
 Write the HTML report to <FILE>.
 .RE
@@ -202,17 +202,17 @@ A list of space separated archive globs e.g. "etc\-* srv\-*" for archive names s
 .sp
 BORGREPORT_CHECK <true|false>
 .RS 4
-Enables the execution of ‘borg check‘. (Default: false)
+Enables the execution of \f(CRborg check\fP. (Default: false)
 .RE
 .sp
 BORGREPORT_CHECK_OPTIONS <OPTS>
 .RS 4
-A list of space separated raw borg options supplied to the \f(CRborg check\fP command.q
+A list of space separated raw borg options supplied to the \f(CRborg check\fP command.
 .RE
 .sp
 BORGREPORT_COMPACT <true|false>
 .RS 4
-Enables the execution of \f(CRborg compact\fP. (Default: false)
+Enables the execution of \f(CRborg compact\fP. Repositories with errors or warnings are skipped. (Default: false)
 .RE
 .sp
 BORGREPORT_COMPACT_OPTIONS <OPTS>
@@ -239,12 +239,12 @@ Threshold to warn, when the last backup is older than <HOURS>. (Default: 24)
 $ mkdir repos
 $ cat repos/somerepo.env
 BORG_REPO=/mnt/borg/repos/somerepo
-BORG_PASSPHRASE=Secure
+BORG_PASSPHRASE=\*(AqSecure\*(Aq
 
 # Print the report to stdout and run `borg check` against the repos
 borgreport \-\-env\-dir repos \-\-check
 
-# Send the report via `sendmail` to admin@host.invalid
+# Send the report via `sendmail` to admin@example.com
 borgreport \-\-env\-dir repos \-\-mail\-to admin@example.com
 
 # Write the metrics to file borg.metrics and print a text report to stdout
@@ -261,9 +261,9 @@ export BORG_REPO=/mnt/borg/repos/somerepo
 export BORG_PASSPHRASE=Secure
 
 # Run borg as normal
-borg create borg create \*(Aq::{utcnow}\*(Aq /data
+borg create \*(Aq::{utcnow}\*(Aq /data
 
-# Export the metrics for the recent archive to file borg.metric (and parse the repo name from BORG_REPO).
+# Export the metrics for the recent archive to file borg.metrics (and parse the repo name from BORG_REPO).
 borgreport \-\-metrics\-to borg.metrics
 
 # Export the metrics for the recent archives starting with etc\- or srv\- to file borg.metrics (and name the repo "somerepo").

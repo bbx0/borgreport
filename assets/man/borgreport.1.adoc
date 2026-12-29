@@ -10,7 +10,7 @@
 
 == Name
 
-borgreport - Summarize the status of multiple BorgBackup repositories in one report and export metrics
+borgreport - Monitor BorgBackup: health checks, mailed reports and metrics
 
 ifndef::a2x-format[toc::[]]
 
@@ -29,13 +29,13 @@ ifndef::a2x-format[toc::[]]
 	[--check-options <OPTS>]
 	[--compact]
 	[--compact-options <OPTS>]
-	[--borg-binary]
-	[--max-age-hours]
+	[--borg-binary <FILE>]
+	[--max-age-hours <HOURS>]
 	[-h|--help]
 	[-V|--version]
 
 == Description
-A wrapper for BorgBackup to query the latest backup archives and perform health checks on repositories. It summarize the status of BorgBackup repositories with statistics, warnings and error messages. You can save the report as file or send it per mail and export OpenMetrics (Prometheus Metrics) for the last archives.
+A wrapper for BorgBackup to query the latest backup archives and perform health checks on repositories. It summarizes the status of BorgBackup repositories with statistics, warnings and error messages. You can save the report as file or send it per mail and export OpenMetrics (Prometheus Metrics) for the last archives.
 
 borgreport takes a directory with *.env files as input. Each file must contain environment variables as understood by BorgBackup to access a repository. The filename will be shown as name of the repository in the report.
 
@@ -44,13 +44,13 @@ borgreport can inherit BORG_* env vars for a single repository. This allows to r
 == Options
 
 --env-dir=<PATH>::
-	Directory  to look for _*.env_ files containing BORG_* environment variables for a repository. Each file name represents a repository name in the report.
+	Directory to look for _*.env_ files containing BORG_* environment variables for a repository. Each file name represents a repository name in the report.
 
 --env-inherit=<REPOSITORY>::
 	Inherit BORG_* environment variables for a single repository. This allows to run `borgreport` after `borg` while reusing the environment. <REPOSITORY> will be shown as the name in the report.
 
 --text-to=<FILE>::
-	Write the text report to <FILE> instead of stdout.
+	Write the text report to <FILE>. A `-` writes to stdout. By default the text report is printed to stdout only if no other output is selected.
 
 --html-to=<FILE>::
 	Write the HTML report to <FILE>.
@@ -86,7 +86,7 @@ The following options change the behavior for all repositories. To configure a s
 	A list of space separated raw borg options supplied to the `borg check` command.
 
 --compact[=<true|false>]::
-	Enables the execution of `borg compact`. (Default: false)
+	Enables the execution of `borg compact`. Repositories with errors or warnings are skipped. (Default: false)
 
 --compact-options=<OPTS>::
 	A list of space separated raw borg options supplied to the `borg compact` command.
@@ -98,7 +98,7 @@ The following options change the behavior for all repositories. To configure a s
 	Threshold to warn, when the last backup is older than <HOURS>. (Default: 24)
 
 == Environment
-Environment variables are overwritten by the respective command line option.
+If a setting is given in several places, the later one wins: environment variable, repository _*.env_ file (repository options only), command line option.
 
 BORGREPORT_ENV_DIR <PATH>::
 	Directory to look for _*.env_ files containing BORG_* environment variables for a repository. Each file name represents a repository name in the report.
@@ -112,13 +112,13 @@ BORGREPORT_MAIL_TO <ADDR>::
 BORGREPORT_MAIL_FROM <ADDR>::
 	The mail sender <ADDR>. By default this is the `user@host`.
 
-BORGREPORT_NO_PROGRESS <ADDR>::
+BORGREPORT_NO_PROGRESS <true|false>::
 	Suppress all status updates during processing. By default this is auto-detected.
 
 BORGREPORT_TEXT_TO <FILE>::
-	Write the text report to <FILE> instead of stdout.
+	Write the text report to <FILE>. A `-` writes to stdout. By default the text report is printed to stdout only if no other output is selected.
 
-BORGREPORT_HTML_TO <FORMAT>::
+BORGREPORT_HTML_TO <FILE>::
 	Write the HTML report to <FILE>.
 
 BORGREPORT_METRICS_TO <FILE>::
@@ -131,13 +131,13 @@ BORGREPORT_GLOB_ARCHIVES <GLOB>::
 	A list of space separated archive globs e.g. "etc-* srv-*" for archive names starting with etc- or srv-. (Default: "")
 
 BORGREPORT_CHECK <true|false>::
-	Enables the execution of ‘borg check‘. (Default: false)
+	Enables the execution of `borg check`. (Default: false)
 
 BORGREPORT_CHECK_OPTIONS <OPTS>::
-	A list of space separated raw borg options supplied to the `borg check` command.q
+	A list of space separated raw borg options supplied to the `borg check` command.
 
 BORGREPORT_COMPACT <true|false>::
-	Enables the execution of `borg compact`. (Default: false)
+	Enables the execution of `borg compact`. Repositories with errors or warnings are skipped. (Default: false)
 
 BORGREPORT_COMPACT_OPTIONS <OPTS>::
 	A list of space separated raw borg options supplied to the `borg compact` command.
@@ -157,12 +157,12 @@ BORGREPORT_MAX_AGE_HOURS <HOURS>::
 $ mkdir repos
 $ cat repos/somerepo.env
 BORG_REPO=/mnt/borg/repos/somerepo
-BORG_PASSPHRASE=Secure
+BORG_PASSPHRASE='Secure'
 
 # Print the report to stdout and run `borg check` against the repos
 borgreport --env-dir repos --check
 
-# Send the report via `sendmail` to admin@host.invalid
+# Send the report via `sendmail` to admin@example.com
 borgreport --env-dir repos --mail-to admin@example.com
 
 # Write the metrics to file borg.metrics and print a text report to stdout
@@ -176,9 +176,9 @@ export BORG_REPO=/mnt/borg/repos/somerepo
 export BORG_PASSPHRASE=Secure
 
 # Run borg as normal
-borg create borg create '::{utcnow}' /data
+borg create '::{utcnow}' /data
 
-# Export the metrics for the recent archive to file borg.metric (and parse the repo name from BORG_REPO).
+# Export the metrics for the recent archive to file borg.metrics (and parse the repo name from BORG_REPO).
 borgreport --metrics-to borg.metrics
 
 # Export the metrics for the recent archives starting with etc- or srv- to file borg.metrics (and name the repo "somerepo").
