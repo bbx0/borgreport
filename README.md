@@ -59,14 +59,12 @@ sudo apt install ./borgreport_*.deb     # Debian, Ubuntu
 sudo dnf install ./borgreport-*.rpm     # Fedora, RHEL (use zypper for OpenSUSE and SLES)
 ```
 
-On other Linux systems, download and install the pre-compiled archive `.tar.gz` for your system architecture:
+On macOS and other Linux systems, download and install the pre-compiled archive `.tar.gz` for your system architecture:
 
 ```bash
 tar -xzf borgreport-*.tar.gz
 sudo make -C borgreport-*/ install
 ```
-
-On macOS, extract the `.tar.gz` file and copy `borgreport` to `/usr/local/bin/`.
 
 Or use cargo: `cargo binstall borgreport` (binary) or `cargo install borgreport` (from source).
 

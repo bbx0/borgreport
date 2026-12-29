@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show a hint when `borg info` fails due to a known bug in borg 1.1.x ([#1](https://github.com/bbx0/borgreport/issues/1)).
 - RPM packages for `x86_64` and `aarch64`
 - Pre-compiled binaries for macOS
-- `Makefile` in the Linux binary archives to install and uninstall `borgreport`
+- `Makefile` in the Linux and macOS binary archives to install and uninstall `borgreport`
 
 ### Changed
 
