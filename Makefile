@@ -48,6 +48,7 @@ CARGO-DEB 			:= cargo deb
 CARGO-DENY			:= cargo deny
 CARGO-GENERATE-RPM	:= cargo generate-rpm
 CARGO-MSRV			:= cargo msrv
+CARGO-UPGRADE		:= cargo upgrade
 GREP 				:= grep
 LLD					:= lld
 MINISIGN			:= minisign
@@ -142,6 +143,12 @@ uninstall:
 .PHONY: clean
 clean:
 	$(CARGO) clean
+
+# Upgrade all dependencies in cargo.toml
+.PHONY: upgrade
+upgrade:
+	$(CARGO) update --recursive --verbose
+	$(CARGO-UPGRADE) --recursive --verbose --verbose --incompatible
 
 #### Development and Release Helper ####
 # Note for assets:
