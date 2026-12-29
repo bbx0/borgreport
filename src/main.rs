@@ -34,7 +34,7 @@ mod utils;
 fn emit_progress(msg: &str) {
     if !cli::report_args().no_progress {
         // Emit to console, if a terminal is attached
-        if std::io::stdin().is_terminal() {
+        if std::io::stderr().is_terminal() {
             eprint!("{msg:<76.76}\r");
         }
 
