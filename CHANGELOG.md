@@ -8,15 +8,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/bbx0/borgreport/compare/v0.3.0...HEAD) - 2025-11-02
+## [Unreleased](https://github.com/bbx0/borgreport/compare/v0.3.0...HEAD) - 2026-12-29
 
 ### Added
 
 - Option `--compact` to perform `borg compact` on a repository. Repositories with errors or warnings are skipped.
+- Option `--compact-options` to supply raw `borg compact` options, when `--compact` is enabled.
 - Metrics `borgreport_last_report_errors` and `borgreport_last_report_warnings` with the number of errors and warnings in the report.
+- Show a hint when `borg info` fails due to a known bug in borg 1.1.x ([#1](https://github.com/bbx0/borgreport/issues/1)).
+- RPM packages for `x86_64` and `aarch64`
+- Pre-compiled binaries for macOS
+- `Makefile` in the Linux binary archives to install and uninstall `borgreport`
 
 ### Changed
 
+- Static Linux binaries are built with `musl` instead of `glibc`
 - Use `asciidoc` instead of `help2man` to create the manpage
 - Refactored integration tests from `tests.sh` into `cargo test`
 - Refactored for consistent use of `jiff::ZonedDateTime` and `jiff::SignedDuration`
@@ -27,8 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MSRV raised to 1.96
 - Updated dependencies (chore)
 
+### Removed
+
+- Shell completions for PowerShell and Elvish
+
 ### Fixed
 
+- A failing output (file or mail) no longer prevents the remaining outputs. All output errors are reported together at the end.
+- Escape special characters in the HTML report and mail.
+- Ignore `TZ` and `LC_ALL` in a repository `*.env` file when calling `borg`. A different `TZ` could shift the backup age.
 - Report an error when `borg check` fails silently (e.g. when killed).
 - Report the exit status instead of an empty error when `borg info` fails silently.
 - Report messages from a successful `borg info` as a warning. They were previously ignored.
