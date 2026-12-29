@@ -21,16 +21,16 @@ Query [BorgBackup](https://borgbackup.readthedocs.io/en/stable/) for any number 
 ```text
 === Warnings ===
 
- * web1: Repository is empty
+ * web1: Last backup archive contains no data. Archive 2026-12-29T17:30:42 is empty.
 
 === Summary ===
 
 | Repository | Hostname | Last archive            | Start      | Duration | Source | Δ Archive | ∑ Repository |
 |------------|----------|-------------------------|------------|----------|--------|-----------|--------------|
-| media      | host1    | etc-2026-11-09T16:48:24 | 2026-11-09 |    1.3ms |    5kB |        0B |        6.4kB |
-| media      | host1    | srv-2026-11-09T16:48:24 | 2026-11-09 |    1.1ms |    5kB |        0B |        6.4kB |
-| web1       |          |                         |            |          |        |           |           0B |
-| web2       | host1    | 2026-11-09T16:48:24     | 2026-11-09 |    1.3ms |    5kB |       5kB |        5.8kB |
+| media      | host1    | etc-2026-12-29T17:30:42 | 2026-12-29 |   16.3ms |  1.3kB |       91B |        1.7kB |
+| media      | host1    | srv-2026-12-29T17:30:42 | 2026-12-29 |   16.6ms |    4kB |      101B |        1.7kB |
+| web1       | host1    | 2026-12-29T17:30:42     | 2026-12-29 |   16.4ms |     0B |        0B |         716B |
+| web2       | host1    | 2026-12-29T17:30:43     | 2026-12-29 |   16.8ms |  1.3kB |       91B |         844B |
 ```
 
 See the [full example](#example) with errors, `borg check` results and metrics.
@@ -203,7 +203,7 @@ If a setting is given in several places, the later one wins:
 
 ## Example
 
-Output of `borgreport --env-dir repos --check --compact --metrics-to borg.metrics --text-to=-` with four repositories: `web1` is empty, `data1` is corrupted and `media` holds two archive series.
+Output of `borgreport --env-dir repos --check --compact --metrics-to borg.metrics --text-to=-` with four repositories: `web1` has an empty backup, `data1` is corrupted and `media` holds two archive series.
 
 <!-- markdownlint-disable-next-line MD033-->
 <details open>
@@ -211,39 +211,36 @@ Output of `borgreport --env-dir repos --check --compact --metrics-to borg.metric
 <summary>Text report</summary>
 
 ```text
-==== Backup report (2026-11-09) ====
+==== Backup report (2026-12-29) ====
 
 === Errors ===
 
  * data1: Data integrity error: Segment entry checksum mismatch [segment 2, offset 8]
-   Index object count mismatch.
-   committed index: 4 objects
-   rebuilt index:   1 objects
    Finished full repository check, errors found.
 
 === Warnings ===
 
- * web1: Repository is empty
+ * web1: Last backup archive contains no data. Archive 2026-12-29T17:30:42 is empty.
 
 === Summary ===
 
 | Repository | Hostname | Last archive            | Start      | Duration | Source | Δ Archive | ∑ Repository |
 |------------|----------|-------------------------|------------|----------|--------|-----------|--------------|
-| data1      | host1    | 2026-11-09T16:48:24     | 2026-11-09 |    1.4ms |    5kB |       5kB |        5.8kB |
-| media      | host1    | etc-2026-11-09T16:48:24 | 2026-11-09 |    1.3ms |    5kB |        0B |        6.4kB |
-| media      | host1    | srv-2026-11-09T16:48:24 | 2026-11-09 |    1.1ms |    5kB |        0B |        6.4kB |
-| web1       |          |                         |            |          |        |           |           0B |
-| web2       | host1    | 2026-11-09T16:48:24     | 2026-11-09 |    1.3ms |    5kB |       5kB |        5.8kB |
+| data1      | host1    | 2026-12-29T17:30:41     | 2026-12-29 |   17.4ms |  1.3kB |       91B |         847B |
+| media      | host1    | etc-2026-12-29T17:30:42 | 2026-12-29 |   16.3ms |  1.3kB |       91B |        1.7kB |
+| media      | host1    | srv-2026-12-29T17:30:42 | 2026-12-29 |   16.6ms |    4kB |      101B |        1.7kB |
+| web1       | host1    | 2026-12-29T17:30:42     | 2026-12-29 |   16.4ms |     0B |        0B |         716B |
+| web2       | host1    | 2026-12-29T17:30:43     | 2026-12-29 |   16.8ms |  1.3kB |       91B |         844B |
 
 === `borg check` result ===
 
 | Repository | Archive                 | Duration | Okay |
 |------------|-------------------------|----------|------|
-| data1      | 2026-11-09T16:48:24     |  105.5ms |   no |
-| media      | etc-2026-11-09T16:48:24 |   97.9ms |  yes |
-| media      | srv-2026-11-09T16:48:24 |   98.8ms |  yes |
-| web1       |                         |   95.7ms |  yes |
-| web2       | 2026-11-09T16:48:24     |  101.3ms |  yes |
+| data1      | 2026-12-29T17:30:41     |   93.3ms |   no |
+| media      | etc-2026-12-29T17:30:42 |  123.6ms |  yes |
+| media      | srv-2026-12-29T17:30:42 |  118.5ms |  yes |
+| web1       | 2026-12-29T17:30:42     |  117.9ms |  yes |
+| web2       | 2026-12-29T17:30:43     |  119.7ms |  yes |
 
 === `borg compact` result ===
 
@@ -252,11 +249,11 @@ Repositories with errors or warnings are not compacted.
 | Repository | Duration | Freed space |
 |------------|----------|-------------|
 | data1      |        - |           - |
-| media      |     87ms |       1.7kB |
+| media      |   96.4ms |       1.7kB |
 | web1       |        - |           - |
-| web2       |   86.6ms |       1.1kB |
+| web2       |   95.7ms |       1.1kB |
 
-Generated Mon, 09 Nov 2026 17:48:40 +0100 (borgreport 0.3.0)
+Generated Tue, 29 Dec 2026 18:30:44 +0100 (borgreport 0.3.0)
 ```
 
 </details>
@@ -273,71 +270,77 @@ borgreport_info{name="borgreport",version="0.3.0"} 1
 # HELP borgreport_last_report_timestamp_seconds Unix time when the metrics were generated.
 # TYPE borgreport_last_report_timestamp_seconds gauge
 # UNIT borgreport_last_report_timestamp_seconds seconds
-borgreport_last_report_timestamp_seconds 1794242920
+borgreport_last_report_timestamp_seconds 1798565444
 # HELP borg_deduplicated_compressed_size_bytes Size of the backup repository in bytes (compressed and deduplicated)
 # TYPE borg_deduplicated_compressed_size_bytes gauge
 # UNIT borg_deduplicated_compressed_size_bytes bytes
-borg_deduplicated_compressed_size_bytes{repository="data1"} 5841
-borg_deduplicated_compressed_size_bytes{repository="web1"} 0
-borg_deduplicated_compressed_size_bytes{repository="web2"} 5816
-borg_deduplicated_compressed_size_bytes{repository="media"} 6406
+borg_deduplicated_compressed_size_bytes{repository="media"} 1714
+borg_deduplicated_compressed_size_bytes{repository="data1"} 847
+borg_deduplicated_compressed_size_bytes{repository="web1"} 716
+borg_deduplicated_compressed_size_bytes{repository="web2"} 844
 # HELP borg_create_last_original_size_bytes Source size of the last backup archive in bytes
 # TYPE borg_create_last_original_size_bytes gauge
 # UNIT borg_create_last_original_size_bytes bytes
-borg_create_last_original_size_bytes{repository="media",hostname="host1",archive_glob="srv-*"} 5000
-borg_create_last_original_size_bytes{repository="data1",hostname="host1",archive_glob=""} 5000
-borg_create_last_original_size_bytes{repository="web2",hostname="host1",archive_glob=""} 5000
-borg_create_last_original_size_bytes{repository="media",hostname="host1",archive_glob="etc-*"} 5000
+borg_create_last_original_size_bytes{repository="data1",hostname="host1",archive_glob=""} 1344
+borg_create_last_original_size_bytes{repository="media",hostname="host1",archive_glob="etc-*"} 1344
+borg_create_last_original_size_bytes{repository="web1",hostname="host1",archive_glob=""} 0
+borg_create_last_original_size_bytes{repository="web2",hostname="host1",archive_glob=""} 1344
+borg_create_last_original_size_bytes{repository="media",hostname="host1",archive_glob="srv-*"} 4000
 # HELP borg_create_last_compressed_size_bytes Compressed size of the last backup archive in bytes (not deduplicated)
 # TYPE borg_create_last_compressed_size_bytes gauge
 # UNIT borg_create_last_compressed_size_bytes bytes
-borg_create_last_compressed_size_bytes{repository="data1",hostname="host1",archive_glob=""} 5043
-borg_create_last_compressed_size_bytes{repository="web2",hostname="host1",archive_glob=""} 5043
-borg_create_last_compressed_size_bytes{repository="media",hostname="host1",archive_glob="etc-*"} 5043
-borg_create_last_compressed_size_bytes{repository="media",hostname="host1",archive_glob="srv-*"} 5043
+borg_create_last_compressed_size_bytes{repository="data1",hostname="host1",archive_glob=""} 91
+borg_create_last_compressed_size_bytes{repository="media",hostname="host1",archive_glob="etc-*"} 91
+borg_create_last_compressed_size_bytes{repository="web1",hostname="host1",archive_glob=""} 0
+borg_create_last_compressed_size_bytes{repository="media",hostname="host1",archive_glob="srv-*"} 101
+borg_create_last_compressed_size_bytes{repository="web2",hostname="host1",archive_glob=""} 91
 # HELP borg_create_last_deduplicated_compressed_size_bytes Deduplicated and compressed size of the last backup archive in bytes
 # TYPE borg_create_last_deduplicated_compressed_size_bytes gauge
 # UNIT borg_create_last_deduplicated_compressed_size_bytes bytes
-borg_create_last_deduplicated_compressed_size_bytes{repository="media",hostname="host1",archive_glob="srv-*"} 0
-borg_create_last_deduplicated_compressed_size_bytes{repository="media",hostname="host1",archive_glob="etc-*"} 0
-borg_create_last_deduplicated_compressed_size_bytes{repository="data1",hostname="host1",archive_glob=""} 5043
-borg_create_last_deduplicated_compressed_size_bytes{repository="web2",hostname="host1",archive_glob=""} 5043
+borg_create_last_deduplicated_compressed_size_bytes{repository="media",hostname="host1",archive_glob="etc-*"} 91
+borg_create_last_deduplicated_compressed_size_bytes{repository="web2",hostname="host1",archive_glob=""} 91
+borg_create_last_deduplicated_compressed_size_bytes{repository="web1",hostname="host1",archive_glob=""} 0
+borg_create_last_deduplicated_compressed_size_bytes{repository="data1",hostname="host1",archive_glob=""} 91
+borg_create_last_deduplicated_compressed_size_bytes{repository="media",hostname="host1",archive_glob="srv-*"} 101
 # HELP borg_create_last_start_timestamp_seconds Unix time when the last backup was started
 # TYPE borg_create_last_start_timestamp_seconds gauge
 # UNIT borg_create_last_start_timestamp_seconds seconds
-borg_create_last_start_timestamp_seconds{repository="media",hostname="host1",archive_glob="etc-*"} 1794242904
-borg_create_last_start_timestamp_seconds{repository="data1",hostname="host1",archive_glob=""} 1794242904
-borg_create_last_start_timestamp_seconds{repository="media",hostname="host1",archive_glob="srv-*"} 1794242904
-borg_create_last_start_timestamp_seconds{repository="web2",hostname="host1",archive_glob=""} 1794242904
+borg_create_last_start_timestamp_seconds{repository="web2",hostname="host1",archive_glob=""} 1798565443
+borg_create_last_start_timestamp_seconds{repository="data1",hostname="host1",archive_glob=""} 1798565441
+borg_create_last_start_timestamp_seconds{repository="media",hostname="host1",archive_glob="etc-*"} 1798565442
+borg_create_last_start_timestamp_seconds{repository="media",hostname="host1",archive_glob="srv-*"} 1798565442
+borg_create_last_start_timestamp_seconds{repository="web1",hostname="host1",archive_glob=""} 1798565442
 # HELP borg_create_last_duration_seconds Duration of the last backup in seconds
 # TYPE borg_create_last_duration_seconds gauge
 # UNIT borg_create_last_duration_seconds seconds
-borg_create_last_duration_seconds{repository="web2",hostname="host1",archive_glob=""} 1
 borg_create_last_duration_seconds{repository="media",hostname="host1",archive_glob="etc-*"} 1
-borg_create_last_duration_seconds{repository="media",hostname="host1",archive_glob="srv-*"} 1
+borg_create_last_duration_seconds{repository="web1",hostname="host1",archive_glob=""} 1
+borg_create_last_duration_seconds{repository="web2",hostname="host1",archive_glob=""} 1
 borg_create_last_duration_seconds{repository="data1",hostname="host1",archive_glob=""} 1
+borg_create_last_duration_seconds{repository="media",hostname="host1",archive_glob="srv-*"} 1
 # HELP borg_create_last_files Number of files in the last archive
 # TYPE borg_create_last_files gauge
 borg_create_last_files{repository="data1",hostname="host1",archive_glob=""} 1
+borg_create_last_files{repository="web1",hostname="host1",archive_glob=""} 1
+borg_create_last_files{repository="media",hostname="host1",archive_glob="srv-*"} 1
 borg_create_last_files{repository="media",hostname="host1",archive_glob="etc-*"} 1
 borg_create_last_files{repository="web2",hostname="host1",archive_glob=""} 1
-borg_create_last_files{repository="media",hostname="host1",archive_glob="srv-*"} 1
 # HELP borg_check_last_duration_seconds Duration of the check of the last archive in seconds
 # TYPE borg_check_last_duration_seconds gauge
 # UNIT borg_check_last_duration_seconds seconds
+borg_check_last_duration_seconds{repository="media",archive_glob="srv-*"} 1
 borg_check_last_duration_seconds{repository="media",archive_glob="etc-*"} 1
 borg_check_last_duration_seconds{repository="web1",archive_glob=""} 1
-borg_check_last_duration_seconds{repository="web2",archive_glob=""} 1
-borg_check_last_duration_seconds{repository="media",archive_glob="srv-*"} 1
 borg_check_last_duration_seconds{repository="data1",archive_glob=""} 1
+borg_check_last_duration_seconds{repository="web2",archive_glob=""} 1
 # HELP borg_check_last_success_boolean True (1) if the check of the last archive was successful
 # TYPE borg_check_last_success_boolean gauge
 # UNIT borg_check_last_success_boolean boolean
-borg_check_last_success_boolean{repository="data1",archive_glob=""} 0
-borg_check_last_success_boolean{repository="media",archive_glob="srv-*"} 1
-borg_check_last_success_boolean{repository="media",archive_glob="etc-*"} 1
 borg_check_last_success_boolean{repository="web1",archive_glob=""} 1
+borg_check_last_success_boolean{repository="media",archive_glob="etc-*"} 1
 borg_check_last_success_boolean{repository="web2",archive_glob=""} 1
+borg_check_last_success_boolean{repository="media",archive_glob="srv-*"} 1
+borg_check_last_success_boolean{repository="data1",archive_glob=""} 0
 # HELP borg_compact_duration_seconds Duration of running borg compact in seconds
 # TYPE borg_compact_duration_seconds gauge
 # UNIT borg_compact_duration_seconds seconds

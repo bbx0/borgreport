@@ -34,16 +34,17 @@ pub fn two_archives(repo: &str, name1: &str, name2: &str) {
     borg_create(repo, name2, File::B, []);
 }
 
-/// A repository with a faulty backup archive
+/// A repository with a faulty backup archive, which is only detected by `borg check`
 pub fn faulty_archive(repo: &str, name: &str) {
     one_archive(repo, name);
-    // tamper with the repo data
-    use std::io::Write;
+    // overwrite some bytes in the first data chunk
+    use std::io::{Seek, SeekFrom, Write};
     let mut file = std::fs::File::options()
-        .append(true)
-        .open(format!("{repo}{DS}data{DS}0{DS}0"))
+        .write(true)
+        .open(format!("{repo}{DS}data{DS}0{DS}2"))
         .unwrap();
-    writeln!(file, "FOOBAR").unwrap();
+    file.seek(SeekFrom::Start(60)).unwrap();
+    file.write_all(b"FOOBAR").unwrap();
 }
 
 /// A repository with one backup archive created at 1970-01-02T00:00:00Z

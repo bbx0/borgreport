@@ -16,11 +16,15 @@ pub fn cargo_bin() -> Command {
 
 /// Default env for borgreport and borg.
 /// Attention: Using the same `BORG_BASE_DIR` can require a `sealed_test`!
-pub const DEFAULT_ENV: [(&str, &str); 6] = [
+pub const DEFAULT_ENV: [(&str, &str); 10] = [
     ("LC_ALL", "C.UTF-8"),
     ("TZ", "UTC"),
     ("BORG_BASE_DIR", "borg"),
+    ("BORG_FUSE_IMPL", "none"),
+    ("BORG_HOST_ID", "tests@host1"),
+    ("BORG_HOSTNAME", "host1"),
     ("BORG_PASSPHRASE", "passphrase"),
+    ("BORG_SELFTEST", "disabled"),
     ("BORGREPORT_CHECK", "true"),
     ("BORGREPORT_COMPACT", "true"),
 ];
