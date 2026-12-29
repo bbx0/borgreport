@@ -57,30 +57,35 @@ SED					:= sed
 TAR					:= tar
 UPX					:= upx
 
+# Install commands
+INSTALL			:= install
+INSTALL_PROGRAM	:= $(INSTALL)
+INSTALL_DATA	:= $(INSTALL) -m 644
+
 # Common prefix for installation directories
 PREFIX		:= /usr/local
 prefix		:= $(PREFIX)
 exec_prefix	:= $(prefix)
 bindir		:= $(exec_prefix)/bin
 datarootdir	:= $(prefix)/share
-libdir		:= $(prefix)/lib
+datadir		:= $(datarootdir)
 mandir		:= $(datarootdir)/man
 man1dir		:= $(mandir)/man1
 
 # Shell completion directories
-bash_comp_dir	:= $(datarootdir)/bash-completion/completions
-elv_comp_dir	:= $(datarootdir)/elvish/lib
-fish_comp_dir	:= $(datarootdir)/fish/vendor_completions.d
-zsh_comp_dir	:= $(datarootdir)/zsh/site-functions
+bash_comp_dir	:= $(datadir)/bash-completion/completions
+elv_comp_dir	:= $(datadir)/elvish/lib
+fish_comp_dir	:= $(datadir)/fish/vendor_completions.d
+zsh_comp_dir	:= $(datadir)/zsh/site-functions
 
 # Systemd directories
-sd_system_service_dir	:= $(libdir)/systemd/system
-sd_user_service_dir		:= $(libdir)/systemd/user
+sd_system_service_dir	:= $(prefix)/lib/systemd/system
+sd_user_service_dir		:= $(prefix)/lib/systemd/user
 
 # Generated and static assets
 shell_completions := _borgreport borgreport.bash borgreport.elv borgreport.fish
 generated_assets := assets/man/borgreport.1 $(addprefix assets/shell_completions/,$(shell_completions))
-static_assets := assets/man/borgreport.1.adoc $(addprefix assets/systemd/,borgreport.service borgreport.timer) LICENSE LICENSE-THIRD-PARTY.md README.md CHANGELOG.md
+static_assets := assets/Makefile assets/man/borgreport.1.adoc $(addprefix assets/systemd/,borgreport.service borgreport.timer) LICENSE LICENSE-THIRD-PARTY.md README.md CHANGELOG.md
 
 # cargo get package.version
 version ?= $(shell $(GREP) --perl-regexp --only-matching --max-count 1 -e '(?<=(^version = "))(.*)(?=("$$))' Cargo.toml)
@@ -110,16 +115,16 @@ target/release/borgreport: FORCE
 # Does not depend on the build to not invoke cargo as root.
 .PHONY: install
 install:
-	@install --verbose -Dm755 -t $(DESTDIR)$(bindir) target/release/borgreport
-	@install --verbose -Dm644 -t $(DESTDIR)$(man1dir) assets/man/borgreport.1
-	@install --verbose -Dm644 -t $(DESTDIR)$(bash_comp_dir) assets/shell_completions/borgreport.bash
-	@install --verbose -Dm644 -t $(DESTDIR)$(elv_comp_dir) assets/shell_completions/borgreport.elv
-	@install --verbose -Dm644 -t $(DESTDIR)$(fish_comp_dir) assets/shell_completions/borgreport.fish
-	@install --verbose -Dm644 -t $(DESTDIR)$(zsh_comp_dir) assets/shell_completions/_borgreport
-	@install --verbose -Dm644 -t $(DESTDIR)$(sd_system_service_dir) assets/systemd/borgreport.service
-	@install --verbose -Dm644 -t $(DESTDIR)$(sd_system_service_dir) assets/systemd/borgreport.timer
-	@install --verbose -Dm644 -t $(DESTDIR)$(sd_user_service_dir) assets/systemd/borgreport.service
-	@install --verbose -Dm644 -t $(DESTDIR)$(sd_user_service_dir) assets/systemd/borgreport.timer
+	@$(INSTALL_PROGRAM) --verbose -D -t $(DESTDIR)$(bindir) target/release/borgreport
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(man1dir) assets/man/borgreport.1
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(bash_comp_dir) assets/shell_completions/borgreport.bash
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(elv_comp_dir) assets/shell_completions/borgreport.elv
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(fish_comp_dir) assets/shell_completions/borgreport.fish
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(zsh_comp_dir) assets/shell_completions/_borgreport
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(sd_system_service_dir) assets/systemd/borgreport.service
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(sd_system_service_dir) assets/systemd/borgreport.timer
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(sd_user_service_dir) assets/systemd/borgreport.service
+	@$(INSTALL_DATA) --verbose -D -t $(DESTDIR)$(sd_user_service_dir) assets/systemd/borgreport.timer
 
 .PHONY: uninstall
 uninstall:
