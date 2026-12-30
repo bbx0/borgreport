@@ -3,7 +3,7 @@
 
 [package]
 name = "borgreport"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.96"
 description = "Monitor BorgBackup: health checks, mailed reports and metrics"

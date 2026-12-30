@@ -251,7 +251,7 @@ Repositories with errors or warnings are not compacted.
 | web1       |        - |           - |
 | web2       |   95.7ms |       1.1kB |
 
-Generated Tue, 29 Dec 2026 18:30:44 +0100 (borgreport 0.3.0)
+Generated Tue, 29 Dec 2026 18:30:44 +0100 (borgreport 0.4.0)
 ```
 
 </details>
@@ -264,7 +264,7 @@ Generated Tue, 29 Dec 2026 18:30:44 +0100 (borgreport 0.3.0)
 ```ini
 # HELP borgreport borgreport metadata.
 # TYPE borgreport info
-borgreport_info{name="borgreport",version="0.3.0"} 1
+borgreport_info{name="borgreport",version="0.4.0"} 1
 # HELP borgreport_last_report_timestamp_seconds Unix time when the metrics were generated.
 # TYPE borgreport_last_report_timestamp_seconds gauge
 # UNIT borgreport_last_report_timestamp_seconds seconds
