@@ -110,10 +110,12 @@ Content-Transfer-Encoding: quoted-printable{CR}
         stdin.write_all(message.as_bytes())
     };
 
+    // Read blocking until `sendmail` exits (EOF). Reading after the wait can deadlock on a full pipe.
+    let output = std::io::read_to_string(stderr_rx)?;
+
     // Prefer sendmail's own error; a write error (e.g. broken pipe) on success means truncation
     let status = child.wait()?;
     if !status.success() {
-        let output = std::io::read_to_string(stderr_rx)?;
         if output.trim().is_empty() {
             bail!("`{SENDMAIL}` failed ({status})");
         }
