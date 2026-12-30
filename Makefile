@@ -153,16 +153,18 @@ upgrade:
 # The asset targets are supposed to be pre-generated and part of a release tarball.
 #
 
+DIST_TARGET_OPT := $(addprefix --target ,$(native_target_triple) x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin)
+
 # Collect all third-party licenses
 LICENSE-THIRD-PARTY.md: about.hbs about.toml Cargo.lock
-	$(CARGO-ABOUT) generate --locked --fail --threshold 1.0 $(addprefix --target ,$(native_target_triple) x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin) --output-file $@ $<
+	$(CARGO-ABOUT) generate --locked --fail --threshold 1.0 $(DIST_TARGET_OPT) --output-file $@ $<
 
 # Checks on source files and dependencies
 .PHONY: lint
 lint:
-	$(CARGO) check --locked --target $(native_target_triple)
-	$(CARGO-CLIPPY) --locked --no-deps --target $(native_target_triple)
-	$(CARGO-DENY) --locked check --hide-inclusion-graph
+	$(CARGO) check --locked $(DIST_TARGET_OPT)
+	$(CARGO-CLIPPY) --locked --no-deps $(DIST_TARGET_OPT)
+	$(CARGO-DENY) --locked $(DIST_TARGET_OPT) check --hide-inclusion-graph
 	$(CARGO-MSRV) verify --target $(native_target_triple)
 	$(REUSE) lint -l
 

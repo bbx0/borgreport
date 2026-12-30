@@ -4,10 +4,10 @@
 [bans]
 multiple-versions = "deny"
 wildcards = "deny"
-skip-tree = [
-  { crate = "web-sys" },
-  { crate = "windows-sys" },
-]
+# skip-tree = [
+#   { crate = "web-sys" },
+#   { crate = "windows-sys" },
+# ]
 deny = [
   { crate = "cc", reason = "C Code is not allowed to keep cross-compiling easy." },
 ]
