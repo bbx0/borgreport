@@ -250,6 +250,14 @@ fn main() -> Result<()> {
         .ok_collect_err(&mut output_errors);
     }
 
+    // Print to stdout, if no other output target was given
+    if !output_attempted {
+        TextFmt::new(&report)
+            .write_file(&PathBuf::from("-"))
+            .context("Cannot write text to stdout")
+            .ok_collect_err(&mut output_errors);
+    }
+
     // Raise an Error, if any output failed
     if !output_errors.is_empty() {
         let mut msg = String::from("Output operation failed");
@@ -257,11 +265,6 @@ fn main() -> Result<()> {
             write!(msg, "\n  {error:#}")?;
         }
         bail!(msg);
-    }
-
-    // Print to stdout, if no other output target was given
-    if !output_attempted {
-        print!("{}", TextFmt::new(&report));
     }
 
     // Announce service shutdown, if we are a systemd service
